@@ -44,10 +44,10 @@ jobs:
 
       - name: Run Smoke Test
         run: |
-          docker run -d --name sentra-ci -p 18080:5000 sentra:${{ github.sha }}
+          docker run -d --name sentra-ci -e PORT=5000 -p 18080:5000 sentra:${{ github.sha }}
           trap 'docker rm -f sentra-ci || true' EXIT
           for i in $(seq 1 15); do
-            if curl -fsS http://127.0.0; then
+            if curl -fsS http://localhost:18080/health; then
               echo ""
               echo "Smoke test LULUS!"
               exit 0
