@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+echo "[pre-push] Menjalankan lint dan test sebelum push..."
+./ci.sh lint test
