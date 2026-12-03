@@ -26,7 +26,7 @@ jobs:
           pip install -q -r requirements.txt -r requirements-dev.txt
 
       - name: Run ShellCheck on scripts
-        run: shellcheck ci.sh setup.sh buat-log.sh sysreport.sh hooks/pre-push
+        run: shellcheck -x ci.sh setup.sh buat-log.sh sysreport.sh hooks/pre-push
 
       - name: Run Pytest
         run: pytest -q tests

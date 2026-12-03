@@ -23,7 +23,7 @@ stage_lint() {
   echo "==> [STAGE 1] LINT (shellcheck)"
   mapfile -t sh_files < <(find . -maxdepth 2 -name '*.sh' ! -path './.venv/*')
   if [ "${#sh_files[@]}" -gt 0 ]; then
-    shellcheck "${sh_files[@]}"
+    shellcheck -x "${sh_files[@]}"
   fi
 }
 
