@@ -38,6 +38,9 @@ jobs:
             requirements.txt
             requirements-dev.txt
 
+      - name: Instal dependensi
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
       - name: Lint dan unit test
         run: ./ci.sh lint test
 
