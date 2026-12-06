@@ -17,54 +17,37 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-
 jobs:
   lint-test:
-    name: Lint & Unit Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
-      - name: Checkout repository
+      - name: Checkout kode
         uses: actions/checkout@v7
 
-      - name: Set up Python 3.11
+      - name: Siapkan Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
-          cache: "pip"
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
 
-      - name: Install dependencies & shellcheck
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-          pip install -q -r requirements.txt -r requirements-dev.txt
-
-      - name: Run ShellCheck on scripts
-        run: shellcheck -x ci.sh setup.sh buat-log.sh sysreport.sh hooks/pre-push
-
-      - name: Run Pytest
-        run: pytest -q tests
+      - name: Lint dan unit test
+        run: ./ci.sh lint test
 
   build-smoke:
     name: Docker Build & Smoke Test
-    runs-on: ubuntu-latest
     needs: lint-test
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Build Docker image
-        run: docker build -t sentra:${{ github.sha }} .
-
-      - name: Run Smoke Test
-        run: |
-          docker run -d --name sentra-ci -e PORT=5000 -p 18080:5000 sentra:${{ github.sha }}
-          trap 'docker rm -f sentra-ci || true' EXIT
-          for i in $(seq 1 15); do
-            if curl -fsS http://localhost:18080/health; then
-              echo ""
-              echo "Smoke test LULUS!"
-              exit 0
-            fi
-            sleep 1
-          done
-          docker logs sentra-ci
-          exit 1
+      - name: Build Docker image & Run Smoke Test
+        run: ./ci.sh build smoke
