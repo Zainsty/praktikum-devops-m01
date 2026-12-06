@@ -122,7 +122,7 @@ jobs:
             echo "| lint-test | $HASIL_TEST |"
             echo "| image | $HASIL_IMAGE |"
             echo ""
-            python3 - laporan <<'PY'
+            python3 - laporan <<'EOF'
           import glob, sys, xml.etree.ElementTree as ET
           berkas = sorted(glob.glob(sys.argv[1] + "/*/*.xml"))
           if not berkas:
@@ -137,5 +137,5 @@ jobs:
                   print(f"| {f.split('/')[-2]} | {s.get('tests')} | "
                         f"{s.get('failures')} | {s.get('errors')} | "
                         f"{s.get('skipped')} |")
-          PY
+          EOF
           } >> "$GITHUB_STEP_SUMMARY"
