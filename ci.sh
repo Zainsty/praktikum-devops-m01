@@ -22,7 +22,7 @@ smoke_test() {
   docker rm -f sentra-smoke >/dev/null 2>&1 || true
   docker run -d --name sentra-smoke -p 18080:5000 "$img" >/dev/null
   sleep 3
-  curl -fsS "http://127.0.0" >/dev/null
+  curl -fsS http://localhost:18080/health >/dev/null
   docker rm -f sentra-smoke >/dev/null
 }
 
