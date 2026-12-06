@@ -17,7 +17,8 @@ build_image() {
 }
 
 smoke_test() {
-  local img="sentra:$(git rev-parse --short HEAD)"
+  local img
+  img="sentra:$(git rev-parse --short HEAD)"
   docker rm -f sentra-smoke >/dev/null 2>&1 || true
   docker run -d --name sentra-smoke -p 18080:5000 "$img" >/dev/null
   sleep 3
